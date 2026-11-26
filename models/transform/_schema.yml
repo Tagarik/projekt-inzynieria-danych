@@ -1,0 +1,92 @@
+version: 2
+
+# Testy dbt dla warstwy transform (uruchamiane poleceniem: dbt test)
+
+models:
+  - name: trf_customer_segments_scd1
+    columns:
+      - name: segment_id
+        data_tests: [unique, not_null]
+      - name: segment_name
+        data_tests: [not_null]
+
+  - name: trf_customers_scd1
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: email
+        data_tests: [unique, not_null]
+      - name: segment_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('trf_customer_segments_scd1')
+              field: segment_id
+
+  - name: trf_addresses_scd1
+    columns:
+      - name: address_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('trf_customers_scd1')
+              field: customer_id
+      - name: address_type
+        data_tests:
+          - accepted_values:
+              values: ['BILLING', 'SHIPPING']
+
+  - name: trf_orders_scd1
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('trf_customers_scd1')
+              field: customer_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: ['NEW', 'PAID', 'SHIPPED', 'CANCELLED']
+      - name: total_amount
+        data_tests: [not_null]
+
+  - name: trf_customer_segments_scd2
+    columns:
+      - name: customer_segments_sk
+        data_tests: [unique, not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: is_active
+        data_tests: [not_null]
+
+  - name: trf_customers_scd2
+    columns:
+      - name: customers_sk
+        data_tests: [unique, not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: is_active
+        data_tests: [not_null]
+
+  - name: trf_addresses_scd2
+    columns:
+      - name: addresses_sk
+        data_tests: [unique, not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: is_active
+        data_tests: [not_null]
+
+  - name: trf_orders_scd2
+    columns:
+      - name: orders_sk
+        data_tests: [unique, not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: is_active
+        data_tests: [not_null]

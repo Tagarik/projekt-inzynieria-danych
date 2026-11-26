@@ -1,0 +1,13 @@
+version: 2
+
+# Zrodlo: tabele warstwy landing zaladowane z Neon przez extract_load.py.
+# Brak klucza "database" oznacza projekt BigQuery z polaczenia dbt.
+# Jesli Twoj dataset nazywa sie inaczej niz "landing", zmien "schema".
+sources:
+  - name: landing
+    schema: landing
+    tables:
+      - name: customer_segments
+      - name: customers
+      - name: addresses
+      - name: orders
